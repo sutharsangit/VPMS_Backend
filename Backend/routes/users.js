@@ -3,6 +3,18 @@ const router = express.Router();
 const User = require('../models/User');
 const { protect, authorize } = require('../middleware/auth');
 
+// @route   GET /api/users/public-hosts
+// @desc    Get public host names and departments for self-service kiosk registration
+// @access  Public
+router.get('/public-hosts', async (req, res) => {
+  try {
+    const employees = await User.find({ role: 'employee' }).select('name department').sort({ name: 1 });
+    res.json(employees);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error fetching hosts', error: error.message });
+  }
+});
+
 // @route   GET /api/users/employees
 // @desc    Get list of employees (for selection during visitor registration)
 // @access  Private (Admin & Receptionist)

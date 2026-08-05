@@ -69,6 +69,46 @@ router.get('/', protect, async (req, res) => {
   }
 });
 
+// @route   POST /api/visitors/kiosk-register
+// @desc    Visitor self-registration from kiosk (Public)
+// @access  Public
+router.post('/kiosk-register', validateRegistrationRules, async (req, res) => {
+  const { name, email, phone, employeeToVisit, date, expectedArrivalTime, purpose } = req.body;
+
+  try {
+    const normalizedDate = new Date(date);
+    normalizedDate.setHours(0, 0, 0, 0);
+
+    const visitor = new Visitor({
+      name,
+      email,
+      phone,
+      employeeToVisit,
+      date: normalizedDate,
+      expectedArrivalTime,
+      purpose,
+      status: 'Pending'
+    });
+
+    await visitor.save();
+
+    // Record Activity using employeeToVisit as the placeholder actor since it's a public self-reg
+    const activity = new Activity({
+      visitorId: visitor._id,
+      action: 'Created',
+      performedBy: employeeToVisit
+    });
+    await activity.save();
+
+    res.status(201).json({
+      message: 'Visitor self-registration request submitted successfully',
+      visitor
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error during self-registration', error: error.message });
+  }
+});
+
 // @route   POST /api/visitors
 // @desc    Register a new visitor (Receptionist only)
 // @access  Private (Receptionist only)

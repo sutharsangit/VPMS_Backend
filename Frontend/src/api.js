@@ -27,6 +27,16 @@ export const api = {
     return handleResponse(res);
   },
 
+  register: async (userData) => {
+    const res = await fetch(`${API_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(userData)
+    });
+    return handleResponse(res);
+  },
+
+
   getMe: async () => {
     const res = await fetch(`${API_URL}/auth/me`, {
       headers: getHeaders()
@@ -98,6 +108,23 @@ export const api = {
     });
     return handleResponse(res);
   },
+
+  getPublicHosts: async () => {
+    const res = await fetch(`${API_URL}/users/public-hosts`, {
+      headers: { 'Content-Type': 'application/json' }
+    });
+    return handleResponse(res);
+  },
+
+  kioskRegisterVisitor: async (visitorData) => {
+    const res = await fetch(`${API_URL}/visitors/kiosk-register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(visitorData)
+    });
+    return handleResponse(res);
+  },
+
 
   updateVisitorStatus: async (id, status, remarks) => {
     const res = await fetch(`${API_URL}/visitors/${id}/status`, {

@@ -7,7 +7,7 @@ import {
   LogOut, 
   Clock, 
   LayoutDashboard,
-  ShieldAlert,
+  ShieldCheck,
   Menu,
   X,
   UserCheck,
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 const DashboardLayout = ({ user, activeTab, setActiveTab, onLogout, children }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -26,11 +26,11 @@ const DashboardLayout = ({ user, activeTab, setActiveTab, onLogout, children }) 
   const getRoleBadge = (role) => {
     switch (role) {
       case 'admin':
-        return <span className="badge badge-rejected" style={{ background: 'rgba(244, 63, 94, 0.2)', color: '#f43f5e' }}>Admin</span>;
+        return <span className="badge badge-rejected" style={{ fontSize: '0.65rem', padding: '1px 6px' }}>Admin</span>;
       case 'receptionist':
-        return <span className="badge badge-approved" style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#10b981' }}>Receptionist</span>;
+        return <span className="badge badge-approved" style={{ fontSize: '0.65rem', padding: '1px 6px' }}>Recep</span>;
       case 'employee':
-        return <span className="badge badge-pending" style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b' }}>Employee</span>;
+        return <span className="badge badge-pending" style={{ fontSize: '0.65rem', padding: '1px 6px' }}>Host</span>;
       default:
         return null;
     }
@@ -39,79 +39,162 @@ const DashboardLayout = ({ user, activeTab, setActiveTab, onLogout, children }) 
   const menuItems = {
     admin: [
       { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
-      { id: 'employees', label: 'Manage Employees', icon: Users },
-      { id: 'reports', label: 'Visitor Reports', icon: FileText },
-      { id: 'history', label: 'Activity Logs', icon: Activity }
+      { id: 'employees', label: 'Employees', icon: Users },
+      { id: 'reports', label: 'Reports', icon: FileText },
+      { id: 'history', label: 'Audit Trail', icon: Activity }
     ],
     receptionist: [
-      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { id: 'dashboard', label: 'Stats', icon: LayoutDashboard },
       { id: 'register', label: 'Register Visitor', icon: PlusCircle },
-      { id: 'visitors', label: 'Active Visitors', icon: UserCheck }
+      { id: 'visitors', label: 'Active Grids', icon: UserCheck }
     ],
     employee: [
-      { id: 'dashboard', label: 'Approvals', icon: CheckSquare }
+      { id: 'dashboard', label: 'Approvals Queue', icon: CheckSquare }
     ]
   };
 
   const currentMenu = menuItems[user.role] || [];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-primary)' }}>
-      {/* Mobile Toggle */}
-      <button 
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        style={{
-          position: 'fixed',
-          top: '15px',
-          left: '15px',
-          zIndex: 110,
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-light)',
-          color: 'var(--text-primary)',
-          padding: '8px',
-          borderRadius: '8px',
-          cursor: 'pointer',
-          display: 'none' // will show via responsive media query in CSS (we can define inline too)
-        }}
-        className="mobile-menu-btn"
-      >
-        {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
-      </button>
-
-      {/* Sidebar */}
-      <aside 
-        style={{
-          width: '260px',
-          background: 'var(--bg-secondary)',
-          borderRight: '1px solid var(--border-light)',
-          display: 'flex',
-          flexDirection: 'column',
-          zIndex: 100,
-          transition: 'var(--transition)'
-        }}
-        className={`sidebar ${sidebarOpen ? 'open' : ''}`}
-      >
-        {/* Sidebar Header */}
-        <div style={{
-          padding: '24px',
-          borderBottom: '1px solid var(--border-light)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px'
-        }}>
-          <ShieldAlert size={28} color="var(--color-primary)" />
+    <div style={{ background: 'var(--bg-primary)', minHeight: '100vh', paddingBottom: '40px' }}>
+      {/* Sticky Floating Navbar */}
+      <nav className="navbar-floating">
+        {/* Left: Brand Logo */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <ShieldCheck size={26} color="var(--color-primary)" />
           <div>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 800, background: 'linear-gradient(to right, #818cf8, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            <h2 style={{ fontSize: '1rem', fontWeight: 800, background: 'linear-gradient(to right, #fef08a, var(--color-primary))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', letterSpacing: '0.05em' }}>
               SECUREPASS
             </h2>
-            <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-              VMS Portal
-            </span>
           </div>
         </div>
 
-        {/* Sidebar Navigation */}
-        <nav style={{ flex: 1, padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {/* Middle: Centered Navigation (Desktop) */}
+        <div className="nav-menu-desktop" style={{ display: 'flex', gap: '8px' }}>
+          {currentMenu.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '8px 16px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  background: isActive ? 'rgba(217, 160, 91, 0.08)' : 'transparent',
+                  color: isActive ? 'var(--color-primary)' : 'var(--text-secondary)',
+                  fontWeight: isActive ? 600 : 400,
+                  cursor: 'pointer',
+                  borderBottom: isActive ? '2px solid var(--color-primary)' : '2px solid transparent',
+                  borderBottomLeftRadius: isActive ? '0' : '10px',
+                  borderBottomRightRadius: isActive ? '0' : '10px',
+                  transition: 'var(--transition)'
+                }}
+              >
+                <Icon size={16} color={isActive ? 'var(--color-primary)' : 'var(--text-muted)'} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right: Time, User Profile & Log Out */}
+        <div className="nav-profile-desktop" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+          {/* Time widget */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '0.75rem',
+            color: 'var(--text-muted)',
+            borderRight: '1px solid var(--border-light)',
+            paddingRight: '15px'
+          }}>
+            <Clock size={12} color="var(--color-primary)" />
+            <span>{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+          </div>
+
+          {/* User Info card */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              background: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 700,
+              fontSize: '0.85rem',
+              color: '#fff'
+            }}>
+              {user.name.charAt(0)}
+            </div>
+            <div style={{ lineHeight: '1.2' }}>
+              <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>{user.name.split(' ')[0]}</div>
+              {getRoleBadge(user.role)}
+            </div>
+          </div>
+
+          {/* Log Out */}
+          <button 
+            onClick={onLogout}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--text-muted)',
+              cursor: 'pointer',
+              display: 'flex',
+              padding: '6px',
+              borderRadius: '6px',
+              transition: 'var(--transition)'
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.color = 'var(--color-danger)'}
+            onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-muted)'}
+            title="Sign Out"
+          >
+            <LogOut size={16} />
+          </button>
+        </div>
+
+        {/* Mobile Toggle Button */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="nav-toggle-mobile"
+          style={{
+            background: 'transparent',
+            border: 'none',
+            color: 'var(--text-primary)',
+            cursor: 'pointer',
+            display: 'none'
+          }}
+        >
+          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </nav>
+
+      {/* Mobile Drawer Menu */}
+      {mobileMenuOpen && (
+        <div style={{
+          position: 'fixed',
+          top: '75px',
+          left: '15px',
+          right: '15px',
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border-glow)',
+          borderRadius: '16px',
+          padding: '16px',
+          zIndex: 999,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          boxShadow: 'var(--shadow-lg)',
+          animation: 'fadeIn 0.2s ease-out'
+        }}>
           {currentMenu.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -120,142 +203,59 @@ const DashboardLayout = ({ user, activeTab, setActiveTab, onLogout, children }) 
                 key={item.id}
                 onClick={() => {
                   setActiveTab(item.id);
-                  setSidebarOpen(false);
+                  setMobileMenuOpen(false);
                 }}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '12px',
-                  width: '100%',
-                  padding: '12px 16px',
-                  borderRadius: '8px',
+                  padding: '12px',
+                  borderRadius: '10px',
                   border: 'none',
-                  background: isActive ? 'linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.05))' : 'transparent',
-                  color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  background: isActive ? 'rgba(217, 160, 91, 0.08)' : 'transparent',
+                  color: isActive ? 'var(--color-primary)' : 'var(--text-secondary)',
                   fontWeight: isActive ? 600 : 400,
                   cursor: 'pointer',
-                  textAlign: 'left',
-                  borderLeft: isActive ? '3px solid var(--color-primary)' : '3px solid transparent',
-                  transition: 'var(--transition)'
+                  textAlign: 'left'
                 }}
               >
-                <Icon size={18} color={isActive ? 'var(--color-primary)' : 'var(--text-muted)'} />
+                <Icon size={16} />
                 <span>{item.label}</span>
               </button>
             );
           })}
-        </nav>
-
-        {/* User Card at bottom */}
-        <div style={{
-          padding: '20px',
-          borderTop: '1px solid var(--border-light)',
-          background: 'rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-            <div style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--color-primary), var(--color-secondary))',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: '1rem',
-              color: 'white'
-            }}>
-              {user.name.charAt(0)}
-            </div>
-            <div style={{ overflow: 'hidden' }}>
-              <h4 style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
-                {user.name}
-              </h4>
-              <p style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                {getRoleBadge(user.role)}
-              </p>
-            </div>
+          
+          <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '12px', marginTop: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Signed in as <strong>{user.name}</strong></span>
+            <button onClick={onLogout} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: '0.75rem' }}>
+              <LogOut size={12} /> Sign Out
+            </button>
           </div>
-
-          <button
-            onClick={onLogout}
-            className="btn btn-secondary"
-            style={{ width: '100%', justifyContent: 'center', padding: '8px 16px', fontSize: '0.85rem' }}
-          >
-            <LogOut size={14} />
-            <span>Sign Out</span>
-          </button>
         </div>
-      </aside>
+      )}
 
-      {/* Main Content Area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-        {/* Top Header */}
-        <header style={{
-          height: '70px',
-          borderBottom: '1px solid var(--border-light)',
-          background: 'var(--bg-secondary)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 30px'
-        }} className="app-header">
-          {/* Welcome Text */}
-          <div>
-            <h1 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-              {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} Dashboard
-            </h1>
-          </div>
+      {/* Main Content Render Pane */}
+      <main className="main-content-centered">
+        {children}
+      </main>
 
-          {/* Time & Quick Stats */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '6px 12px',
-              background: 'rgba(255, 255, 255, 0.03)',
-              borderRadius: '8px',
-              border: '1px solid var(--border-light)',
-              color: 'var(--text-secondary)',
-              fontSize: '0.85rem'
-            }}>
-              <Clock size={14} color="var(--color-primary)" />
-              <span>{time.toLocaleTimeString()}</span>
-              <span style={{ color: 'var(--text-muted)' }}>|</span>
-              <span>{time.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
-            </div>
-          </div>
-        </header>
-
-        {/* Content Container */}
-        <main style={{ flex: 1, padding: '30px' }} className="main-content">
-          {children}
-        </main>
-      </div>
-
-      {/* CSS adjustments for sidebar responsive toggle */}
+      {/* Responsive layout adjusters */}
       <style>{`
         @media (max-width: 768px) {
-          .mobile-menu-btn {
+          .nav-menu-desktop,
+          .nav-profile-desktop {
+            display: none !important;
+          }
+          .nav-toggle-mobile {
             display: block !important;
           }
-          .sidebar {
-            position: fixed !important;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            transform: translateX(-100%);
-            z-index: 1000 !important;
+          .navbar-floating {
+            top: 10px !important;
+            margin: 0 10px !important;
+            padding: 10px 16px !important;
           }
-          .sidebar.open {
-            transform: translateX(0);
-          }
-          .app-header {
-            padding-left: 70px !important;
-          }
-          .main-content {
-            padding: 20px !important;
+          .main-content-centered {
+            margin-top: 80px !important;
           }
         }
       `}</style>
